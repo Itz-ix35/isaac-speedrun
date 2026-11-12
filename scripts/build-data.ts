@@ -321,7 +321,7 @@ const MONTHLY_DOUBLE_ELIM_BRACKET_TOURNAMENTS = new Set([
 ]);
 
 const FOUR_PLAYER_DOUBLE_ELIM_BRACKET_TOURNAMENTS = new Set([
-  "小登杯",
+  "小登杯 1",
   ...MONTHLY_DOUBLE_ELIM_BRACKET_TOURNAMENTS
 ]);
 
@@ -329,6 +329,7 @@ const SWISS_TO_DOUBLE_ELIM_BRACKET_TOURNAMENTS = new Set(["25 年 3 月月考", 
 const DOUBLE_ELIM_BRACKET_TOURNAMENTS = new Set(["25 年 9 月月考", "25 年 12 月月考", "26 年 4 月月考", "26 年 6 月月考"]);
 
 const BRACKET_TOURNAMENTS = new Set([
+  "小登杯 2",
   "光头杯 1",
   "光头杯 3",
   "光头杯 4",
@@ -344,6 +345,7 @@ const BRACKET_TOURNAMENTS = new Set([
   ...FOUR_PLAYER_DOUBLE_ELIM_BRACKET_TOURNAMENTS
 ]);
 const REFRESH_BRACKET_TOURNAMENTS = new Set([
+  "小登杯 2",
   "光头杯 1",
   "光头杯 3",
   "光头杯 4",
@@ -404,7 +406,8 @@ const getStageFormat = (tournamentName: string, stageName: string): SeriesFormat
   }
   if (tournamentName === "光头杯 3" && stageName === "4 强循环赛") return "BO5";
   if (tournamentName === "五一排位赛") return "BO3";
-  if (tournamentName === "小登杯" && stageName === "4 强双败") return "BO3";
+  if (tournamentName === "小登杯 1" && stageName === "4 强双败") return "BO3";
+  if (tournamentName === "小登杯 2" && stageName === "决赛") return "BO7";
   if (tournamentName === "光头杯 8" && (stageName === "第三天" || stageName === "第四天")) return "BO3";
   if ((tournamentName === "25 年 3 月月考" || tournamentName === "25 年 4 月月考") && swissBo3Stages.has(stageName.replace(/^16 强 /, ""))) {
     return "BO3";
@@ -527,7 +530,7 @@ const getSeriesFormatOverride = (
   baseFormat: SeriesFormat
 ): SeriesFormat => {
   const players = new Set([playerAName, playerBName]);
-  if (tournamentName === "小登杯" && stageName === "4 强双败" && players.has("风雅颂") && players.has("故障小蓝神")) {
+  if (tournamentName === "小登杯 1" && stageName === "4 强双败" && players.has("风雅颂") && players.has("故障小蓝神")) {
     return "BO5";
   }
   return baseFormat;
@@ -535,7 +538,7 @@ const getSeriesFormatOverride = (
 
 const getSeriesGroupKey = (match: Match) => {
   const baseKey = `${match.tournamentId}:${match.stageId}:${getPairKey(match.winnerPlayerId, match.loserPlayerId)}`;
-  if (match.tournamentName === "小登杯" && match.stageName === "4 强双败") {
+  if (match.tournamentName === "小登杯 1" && match.stageName === "4 强双败") {
     if (["m-758", "m-759", "m-760"].includes(match.id)) return `${baseKey}:set-1`;
     if (["m-768", "m-769", "m-770"].includes(match.id)) return `${baseKey}:set-2`;
   }
@@ -699,6 +702,7 @@ const buildBrackets = (tournamentList: Tournament[], entries: RoundEntry[]) => {
     const warnings: string[] = [];
     const tournamentEntries = entries
       .filter((entry) => entry.tournamentId === tournament.id)
+      .filter((entry) => !["小登杯 1", "小登杯 2"].includes(tournament.name) || entry.stageName !== "小组赛")
       .sort((a, b) => a.stageOrder - b.stageOrder || a.id.localeCompare(b.id));
     const mainEntries = tournamentEntries.filter((entry) => entry.stageName !== "季军赛");
     const finalEntry =
